@@ -87,7 +87,7 @@ export default function About() {
               {[
                 "I'm a Computer Systems Engineering graduate passionate about building modern software systems, intelligent automation workflows, and scalable web applications.",
                 "My experience includes full-stack development, machine learning, web scraping, QA testing, database systems, and frontend engineering using React, Laravel, Python, and modern web technologies.",
-                "Currently, I'm working as an Associate Machine Learning Developer at MISUMI Nepal, where I work on web scraping and automation-related projects involving data extraction, intelligent workflows, and backend processing systems.",
+                "Currently, I'm working as an Machine Learning Developer at MISUMI Nepal, where I work on web scraping and automation-related projects involving data extraction, intelligent workflows, and backend processing systems.",
                 "I enjoy creating visually polished interfaces while solving real-world technical problems through scalable architecture and automation."
               ].map((text, i) => (
                 <motion.p

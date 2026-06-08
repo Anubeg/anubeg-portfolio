@@ -133,7 +133,7 @@ export default function Hero() {
           className="text-xl md:text-2xl font-light mb-6"
           style={{ color: '#00d4ff' }}
         >
-          Associate Machine Learning Developer & Full-Stack Developer
+          Machine Learning Developer & Full-Stack Developer
         </motion.p>
 
         {/* Description */}

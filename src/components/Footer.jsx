@@ -50,7 +50,7 @@ export default function Footer() {
               <span className="font-semibold text-white">Anubeg K.C</span>
             </div>
             <p className="text-sm leading-relaxed" style={{ color: '#6a8898' }}>
-              Associate Machine Learning Developer & Full-Stack Developer based in{' '}
+              Machine Learning Developer & Full-Stack Developer based in{' '}
               <span style={{ color: 'rgba(0,212,255,0.6)' }}>Kathmandu, Nepal</span>.
             </p>
           </div>

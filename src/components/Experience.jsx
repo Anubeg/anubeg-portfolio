@@ -10,7 +10,7 @@ const experiences = [
     location: 'Pokhara, Nepal',
     roles: [
       {
-        title: 'Associate Machine Learning Developer',
+        title: 'Machine Learning Developer',
         period: 'Dec 2025 – Present',
         type: 'Full-time',
         current: true,
