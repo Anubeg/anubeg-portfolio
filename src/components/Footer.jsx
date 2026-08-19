@@ -1,6 +1,6 @@
 import React from 'react'
-import { motion } from 'framer-motion'
-import { Github, Linkedin, Mail, Code2 } from 'lucide-react'
+import { Github, Linkedin, Mail } from 'lucide-react'
+import PixelSprite, { INVADER, HERO } from './PixelSprite'
 
 const navLinks = [
   { label: 'About',      href: '#about' },
@@ -12,9 +12,9 @@ const navLinks = [
 ]
 
 const socialLinks = [
-  { icon: Github,   href: 'https://github.com/Anubeg',            label: 'GitHub' },
-  { icon: Linkedin, href: 'https://www.linkedin.com/in/anubeg-kc/', label: 'LinkedIn' },
-  { icon: Mail,     href: 'mailto:anubeg.kc1@gmail.com',            label: 'Email' },
+  { icon: Github,   href: 'https://github.com/Anubeg',              label: 'GitHub',   color: '#3de1ff' },
+  { icon: Linkedin, href: 'https://www.linkedin.com/in/anubeg-kc/', label: 'LinkedIn', color: '#b06bff' },
+  { icon: Mail,     href: 'mailto:anubeg.kc1@gmail.com',            label: 'Email',    color: '#ff4d9d' },
 ]
 
 export default function Footer() {
@@ -24,55 +24,61 @@ export default function Footer() {
   }
 
   return (
-    <footer
-      className="relative py-16 px-6 overflow-hidden"
-      style={{ borderTop: '1px solid rgba(0,212,255,0.08)' }}
-    >
-      <div className="absolute inset-0 noise opacity-20" />
-      {/* Subtle bottom glow */}
-      <div
-        className="absolute bottom-0 left-1/2 -translate-x-1/2 w-3/4 h-px"
-        style={{ background: 'linear-gradient(90deg, transparent, rgba(0,212,255,0.3), transparent)' }}
-      />
+    <footer className="relative px-6 pb-12 pt-14 border-t-4 border-line bg-bg2">
+      {/* Scrolling arcade attract-mode banner */}
+      <div className="absolute top-0 left-0 right-0 overflow-hidden border-b-4 border-line bg-ink">
+        <div className="marquee-track animate-marquee py-2">
+          {[0, 1].map((copy) => (
+            <span key={copy} className="flex items-center gap-6 pr-6 font-pixel text-p8 text-yellow">
+              {Array.from({ length: 6 }, (_, i) => (
+                <span key={i} className="flex items-center gap-6">
+                  <span>THANKS FOR PLAYING</span>
+                  {/* Characters alternate and hop as the banner scrolls */}
+                  <span
+                    className="animate-pixel-hop"
+                    style={{ animationDelay: `${(i % 3) * 0.2}s` }}
+                  >
+                    <PixelSprite map={i % 2 === 0 ? INVADER : HERO} scale={2} />
+                  </span>
+                </span>
+              ))}
+            </span>
+          ))}
+        </div>
+      </div>
 
-      <div className="relative z-10 max-w-6xl mx-auto">
-        <div className="flex flex-col md:flex-row items-start justify-between gap-10 mb-12">
-
+      <div className="relative z-10 max-w-6xl mx-auto pt-10">
+        <div className="flex flex-col md:flex-row items-start justify-between gap-10 mb-10">
           {/* ── Brand ── */}
           <div className="max-w-xs">
             <div className="flex items-center gap-3 mb-4">
-              <div
-                className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-white"
-                style={{ background: 'linear-gradient(135deg, #00d4ff, #a855f7)' }}
+              <span
+                className="w-10 h-10 border-4 border-ink flex items-center justify-center font-pixel text-p14 text-ink"
+                style={{ background: '#3de1ff' }}
               >
                 A
-              </div>
-              <span className="font-semibold text-white">Anubeg K.C</span>
+              </span>
+              <span className="font-pixel text-p10 text-paper">ANUBEG K.C</span>
             </div>
-            <p className="text-sm leading-relaxed" style={{ color: '#6a8898' }}>
-              Machine Learning Developer & Full-Stack Developer based in{' '}
-              <span style={{ color: 'rgba(0,212,255,0.6)' }}>Kathmandu, Nepal</span>.
+            <p className="font-body text-lg text-dim leading-snug">
+              Machine Learning Developer &amp; Full-Stack Developer based in{' '}
+              <span className="text-cyan">Kathmandu, Nepal</span>.
             </p>
           </div>
 
-          {/* ── Nav links ── */}
+          {/* ── Nav ── */}
           <div>
-            <div
-              className="text-xs tracking-widest uppercase mb-4"
-              style={{ color: 'rgba(0,212,255,0.4)' }}
-            >
+            <div className="font-pixel text-p8 uppercase text-violet mb-4 tracking-wider">
               Navigation
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-x-6 gap-y-2.5">
               {navLinks.map((link) => (
                 <button
                   key={link.href}
                   onClick={() => scrollTo(link.href)}
-                  className="text-left text-sm transition-colors"
-                  style={{ color: '#5a7888' }}
-                  onMouseEnter={e => (e.currentTarget.style.color = '#00d4ff')}
-                  onMouseLeave={e => (e.currentTarget.style.color = '#5a7888')}
+                  className="group flex items-center gap-2 text-left font-body text-lg text-dim transition-colors duration-100 hover:text-cyan"
                 >
+                  <span className="w-1.5 h-1.5 bg-line transition-colors duration-100 group-hover:bg-cyan" />
                   {link.label}
                 </button>
               ))}
@@ -81,64 +87,42 @@ export default function Footer() {
 
           {/* ── Social ── */}
           <div>
-            <div
-              className="text-xs tracking-widest uppercase mb-4"
-              style={{ color: 'rgba(0,212,255,0.4)' }}
-            >
+            <div className="font-pixel text-p8 uppercase text-violet mb-4 tracking-wider">
               Connect
             </div>
             <div className="flex items-center gap-3">
               {socialLinks.map((social) => (
-                <motion.a
+                <a
                   key={social.label}
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-xl flex items-center justify-center transition-all"
+                  aria-label={social.label}
+                  className="pixel-btn w-11 h-11 border-4 flex items-center justify-center"
                   style={{
-                    color: '#4a6878',
-                    background: 'rgba(0,212,255,0.03)',
-                    border: '1px solid rgba(0,212,255,0.06)',
+                    borderColor: social.color,
+                    color: social.color,
+                    background: '#241d52',
+                    '--pd': '#08060f',
                   }}
-                  whileHover={{
-                    scale: 1.1,
-                    borderColor: 'rgba(0,212,255,0.4)',
-                    color: '#00d4ff',
-                  }}
-                  whileTap={{ scale: 0.9 }}
                 >
-                  <social.icon size={15} />
-                </motion.a>
+                  <social.icon size={16} strokeWidth={3} />
+                </a>
               ))}
             </div>
           </div>
         </div>
 
         {/* ── Bottom bar ── */}
-        <div
-          className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-8"
-          style={{ borderTop: '1px solid rgba(0,212,255,0.06)' }}
-        >
-          <p className="text-sm flex items-center gap-2" style={{ color: '#5a7888' }}>
-            <Code2
-              size={13}
-              style={{ color: '#00d4ff', filter: 'drop-shadow(0 0 4px rgba(0,212,255,0.6))' }}
-            />
-            Designed & Developed by{' '}
-            <span
-              style={{
-                background: 'linear-gradient(90deg, #00d4ff, #a855f7)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                backgroundClip: 'text',
-              }}
-            >
-              Anubeg K.C
-            </span>
-            {' '}· {new Date().getFullYear()}
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-7 border-t-4 border-line">
+          <p className="font-pixel text-p8 text-dim leading-relaxed text-center sm:text-left">
+            Designed &amp; Developed by <span className="text-cyan">Anubeg K.C</span>
+            <span className="text-line"> / </span>
+            {new Date().getFullYear()}
           </p>
-          <p className="text-xs" style={{ color: '#3a5868' }}>
-            React · Tailwind · Framer Motion
+          <p className="font-pixel text-p8 text-dimmer">
+            React <span className="text-line">/</span> Tailwind{' '}
+            <span className="text-line">/</span> Framer Motion
           </p>
         </div>
       </div>

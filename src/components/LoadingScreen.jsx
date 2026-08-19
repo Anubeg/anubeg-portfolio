@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import PixelSprite, { ROBOT, COIN } from './PixelSprite'
+
+const SEGMENTS = 20
 
 export default function LoadingScreen({ onComplete }) {
   const [progress, setProgress] = useState(0)
@@ -27,90 +30,60 @@ export default function LoadingScreen({ onComplete }) {
     }
   }, [done])
 
+  const filled = Math.round((progress / 100) * SEGMENTS)
+
   return (
     <AnimatePresence>
       {!done && (
         <motion.div
-          className="fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-[#080808]"
-          exit={{ opacity: 0, scale: 1.05 }}
-          transition={{ duration: 0.6, ease: [0.23, 1, 0.32, 1] }}
+          className="fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-bg px-6"
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.3 }}
         >
-          {/* Background gradient */}
-          <div className="absolute inset-0 overflow-hidden">
-            <div
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 rounded-full opacity-20 blur-3xl"
-              style={{ background: 'radial-gradient(circle, #6366f1, #8b5cf6, transparent)' }}
-            />
-          </div>
+          <div className="absolute inset-0 pixel-grid opacity-40" />
+          <div className="absolute inset-0 scanlines opacity-70 pointer-events-none" />
 
-          {/* Logo */}
-          <motion.div
-            className="relative z-10 flex flex-col items-center gap-8"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            {/* Animated logo */}
-            <motion.div
-              className="relative w-20 h-20"
-              animate={{ rotate: 360 }}
-              transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
-            >
-              <div
-                className="absolute inset-0 rounded-2xl"
-                style={{
-                  background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
-                  boxShadow: '0 0 40px rgba(99, 102, 241, 0.5)',
-                }}
-              />
-              <div className="absolute inset-0 rounded-2xl flex items-center justify-center">
-                <motion.span
-                  className="text-white font-bold text-3xl"
-                  animate={{ rotate: -360 }}
-                  transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
-                >
-                  A
-                </motion.span>
-              </div>
-            </motion.div>
-
-            {/* Name */}
-            <motion.div
-              className="text-center"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.3 }}
-            >
-              <div className="text-white font-semibold text-lg tracking-widest uppercase">
-                Anubeg K.C
-              </div>
-              <div className="text-[#6366f1] text-sm mt-1 tracking-wider">
-                Portfolio
-              </div>
-            </motion.div>
-
-            {/* Progress bar */}
-            <div className="w-48 h-[2px] bg-[#1a1a1a] rounded-full overflow-hidden">
-              <motion.div
-                className="h-full rounded-full"
-                style={{
-                  background: 'linear-gradient(90deg, #6366f1, #8b5cf6)',
-                  boxShadow: '0 0 10px rgba(99, 102, 241, 0.8)',
-                }}
-                initial={{ width: '0%' }}
-                animate={{ width: `${progress}%` }}
-                transition={{ ease: 'linear' }}
-              />
+          <div className="relative z-10 flex flex-col items-center gap-8">
+            {/* Mascot boots up with the page */}
+            <div className="animate-pixel-bob">
+              <PixelSprite map={ROBOT} scale={4} title="Loading" />
             </div>
 
-            {/* Percentage */}
-            <motion.span
-              className="text-[#404040] text-sm font-mono"
-              key={Math.floor(progress)}
-            >
-              {Math.floor(progress)}%
-            </motion.span>
-          </motion.div>
+            <div className="text-center">
+              <div className="font-pixel text-p16 text-cyan txt-shadow tracking-wider">
+                ANUBEG K.C
+              </div>
+              <div className="font-pixel text-p8 text-violet mt-3 tracking-widest">
+                PORTFOLIO
+              </div>
+            </div>
+
+            {/* Segmented loading bar — discrete blocks, not a smooth fill */}
+            <div className="flex flex-col items-center gap-3">
+              <div
+                className="flex gap-1 p-2 bg-ink pixel-frame"
+                style={{ '--pf': '#4a3f9e' }}
+              >
+                {Array.from({ length: SEGMENTS }, (_, i) => (
+                  <i
+                    key={i}
+                    className="block w-2 h-5"
+                    style={{
+                      background: i < filled ? (i > SEGMENTS - 5 ? '#4dff9e' : '#3de1ff') : '#241d52',
+                    }}
+                  />
+                ))}
+              </div>
+
+              <div className="flex items-center gap-3 font-pixel text-p10 text-yellow">
+                <span className="animate-coin-flip">
+                  <PixelSprite map={COIN} scale={2} />
+                </span>
+                <span>LOADING {String(Math.floor(progress)).padStart(3, '0')}%</span>
+                <span className="animate-pixel-blink">_</span>
+              </div>
+            </div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>

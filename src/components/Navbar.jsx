@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react'
-import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion'
+import React, { useState, useEffect } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
+import { PixelButton } from './PixelUI'
 
 const navLinks = [
   { label: 'About', href: '#about' },
@@ -47,40 +48,35 @@ export default function Navbar() {
   return (
     <>
       <motion.nav
-        className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 md:px-10 py-4"
-        initial={{ y: -80, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.8, delay: 0.2, ease: [0.23, 1, 0.32, 1] }}
+        className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-4 md:px-8 py-3"
+        initial={{ y: -80 }}
+        animate={{ y: 0 }}
+        transition={{ duration: 0.4, delay: 0.1 }}
         style={{
-          background: scrolled ? 'rgba(5, 5, 16, 0.88)' : 'transparent',
-          backdropFilter: scrolled ? 'blur(24px)' : 'none',
-          borderBottom: scrolled ? '1px solid rgba(0,212,255,0.08)' : 'none',
-          transition: 'all 0.4s ease',
+          background: scrolled ? '#1c1740' : 'transparent',
+          borderBottom: scrolled ? '4px solid #4a3f9e' : '4px solid transparent',
         }}
       >
-        {/* Logo */}
+        {/* Logo — pixel tile with a hard drop shadow */}
         <button
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           className="flex items-center gap-3 group"
         >
-          <div
-            className="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-white text-sm transition-all duration-300 group-hover:scale-110"
-            style={{
-              background: 'linear-gradient(135deg, #00d4ff, #a855f7)',
-              boxShadow: '0 0 20px rgba(0, 212, 255, 0.4)',
-            }}
+          <span
+            className="w-10 h-10 border-4 border-ink flex items-center justify-center font-pixel text-p14 text-ink shadow-pixel transition-transform duration-100 group-hover:-translate-y-0.5"
+            style={{ background: '#3de1ff' }}
           >
             A
-          </div>
-          <span className="font-semibold text-white tracking-wide hidden sm:block">
-            Anubeg K.C
+          </span>
+          <span className="hidden lg:block font-pixel text-p10 text-paper tracking-wider">
+            ANUBEG K.C
           </span>
         </button>
 
-        {/* Desktop Links */}
+        {/* Desktop links */}
         <div
-          className="hidden md:flex items-center gap-1 rounded-full px-2 py-2"
-          style={{ background: '#07071a', border: '1px solid rgba(0,212,255,0.1)' }}
+          className="hidden lg:flex items-center gap-1 p-2 border-4 border-line"
+          style={{ background: '#241d52' }}
         >
           {navLinks.map((link) => {
             const isActive = activeSection === link.href.replace('#', '')
@@ -88,15 +84,15 @@ export default function Navbar() {
               <button
                 key={link.href}
                 onClick={() => scrollTo(link.href)}
-                className="relative px-4 py-2 text-sm font-medium rounded-full transition-all duration-200"
-                style={{ color: isActive ? '#ffffff' : '#2a3a4a' }}
+                className="relative px-2.5 py-2 font-pixel text-p8 uppercase tracking-wide transition-colors duration-100"
+                style={{ color: isActive ? '#08060f' : '#9c93d8' }}
               >
                 {isActive && (
-                  <motion.div
+                  <motion.span
                     layoutId="activeNav"
-                    className="absolute inset-0 rounded-full"
-                    style={{ background: 'rgba(0, 212, 255, 0.1)', border: '1px solid rgba(0, 212, 255, 0.3)' }}
-                    transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+                    className="absolute inset-0"
+                    style={{ background: '#ffd53d' }}
+                    transition={{ type: 'spring', stiffness: 600, damping: 35 }}
                   />
                 )}
                 <span className="relative z-10">{link.label}</span>
@@ -106,63 +102,71 @@ export default function Navbar() {
         </div>
 
         {/* CTA */}
-        <div className="hidden md:flex items-center gap-3">
-          <a
+        <div className="hidden lg:block">
+          <PixelButton
+            as="a"
             href="mailto:anubeg.kc1@gmail.com"
-            className="px-4 py-2 text-sm font-medium rounded-full transition-all duration-200"
-            style={{ color: '#00d4ff', border: '1px solid rgba(0,212,255,0.3)' }}
-            onMouseEnter={e => { e.currentTarget.style.background = 'rgba(0,212,255,0.08)' }}
-            onMouseLeave={e => { e.currentTarget.style.background = 'transparent' }}
+            color="#ff4d9d"
+            className="!px-4 !py-2.5"
           >
             Hire Me
-          </a>
+          </PixelButton>
         </div>
 
-        {/* Mobile Menu Toggle */}
+        {/* Mobile toggle */}
         <button
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="md:hidden p-2 text-white"
+          className="lg:hidden w-10 h-10 border-4 border-cyan flex items-center justify-center text-cyan"
+          aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+          style={{ background: '#241d52' }}
         >
-          {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+          {mobileOpen ? <X size={18} strokeWidth={3} /> : <Menu size={18} strokeWidth={3} />}
         </button>
       </motion.nav>
 
-      {/* Mobile Menu */}
+      {/* Mobile menu */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            className="fixed inset-0 z-40 backdrop-blur-xl flex flex-col items-center justify-center gap-6 md:hidden"
-            style={{ background: 'rgba(5,5,16,0.96)' }}
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.3 }}
+            className="fixed inset-0 z-40 flex flex-col items-center justify-center gap-5 lg:hidden bg-bg"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
           >
-            {navLinks.map((link, i) => (
-              <motion.button
-                key={link.href}
-                onClick={() => scrollTo(link.href)}
-                className="text-2xl font-semibold text-white transition-colors"
-                style={{ '--hover-color': '#00d4ff' }}
-                onMouseEnter={e => (e.currentTarget.style.color = '#00d4ff')}
-                onMouseLeave={e => (e.currentTarget.style.color = '#ffffff')}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.08 }}
-              >
-                {link.label}
-              </motion.button>
-            ))}
-            <motion.a
-              href="mailto:anubeg.kc1@gmail.com"
-              className="mt-4 px-6 py-3 text-white rounded-full font-medium"
-              style={{ background: 'linear-gradient(135deg, #00d4ff, #a855f7)' }}
+            <div className="absolute inset-0 pixel-grid opacity-40" />
+
+            {navLinks.map((link, i) => {
+              const isActive = activeSection === link.href.replace('#', '')
+              return (
+                <motion.button
+                  key={link.href}
+                  onClick={() => scrollTo(link.href)}
+                  className="relative z-10 font-pixel text-p14 uppercase flex items-center gap-3"
+                  style={{ color: isActive ? '#ffd53d' : '#f2eeff' }}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: i * 0.05 }}
+                >
+                  <span
+                    className="w-2 h-2"
+                    style={{ background: isActive ? '#ff4d9d' : 'transparent' }}
+                  />
+                  {link.label}
+                </motion.button>
+              )
+            })}
+
+            <motion.div
+              className="relative z-10 mt-4"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ delay: 0.5 }}
+              transition={{ delay: 0.35 }}
             >
-              Hire Me
-            </motion.a>
+              <PixelButton as="a" href="mailto:anubeg.kc1@gmail.com" color="#ff4d9d">
+                Hire Me
+              </PixelButton>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

@@ -1,74 +1,58 @@
-import React, { useEffect, useRef } from 'react'
-import { motion, useMotionValue, useSpring } from 'framer-motion'
+import React, { useEffect, useState } from 'react'
+import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
+
+/**
+ * A targeting reticle instead of a soft glow.
+ *
+ * Position is snapped to a 4px grid so the brackets land on whole
+ * pixels as they chase the cursor — the lag reads as game-UI, and
+ * the snapping keeps it from ever sitting on a half pixel.
+ */
+const GRID = 4
+const snap = (v) => Math.round(v / GRID) * GRID
 
 export default function CursorGlow() {
-  const cursorX = useMotionValue(-100)
-  const cursorY = useMotionValue(-100)
-  const springConfig = { damping: 25, stiffness: 700 }
-  const cursorXSpring = useSpring(cursorX, springConfig)
-  const cursorYSpring = useSpring(cursorY, springConfig)
+  const [enabled, setEnabled] = useState(false)
 
-  const trailX = useMotionValue(-100)
-  const trailY = useMotionValue(-100)
-  const trailSpringConfig = { damping: 40, stiffness: 200 }
-  const trailXSpring = useSpring(trailX, trailSpringConfig)
-  const trailYSpring = useSpring(trailY, trailSpringConfig)
+  const x = useMotionValue(-200)
+  const y = useMotionValue(-200)
+  const sx = useSpring(x, { damping: 30, stiffness: 350 })
+  const sy = useSpring(y, { damping: 30, stiffness: 350 })
+  const px = useTransform(sx, snap)
+  const py = useTransform(sy, snap)
 
   useEffect(() => {
-    const handleMouseMove = (e) => {
-      cursorX.set(e.clientX)
-      cursorY.set(e.clientY)
-      trailX.set(e.clientX)
-      trailY.set(e.clientY)
-    }
+    if (window.matchMedia('(hover: none)').matches) return
+    setEnabled(true)
 
-    window.addEventListener('mousemove', handleMouseMove)
-    return () => window.removeEventListener('mousemove', handleMouseMove)
+    const onMove = (e) => {
+      x.set(e.clientX)
+      y.set(e.clientY)
+    }
+    window.addEventListener('mousemove', onMove)
+    return () => window.removeEventListener('mousemove', onMove)
   }, [])
 
-  // Hide on mobile
-  if (typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches) {
-    return null
-  }
+  if (!enabled) return null
+
+  const bracket = 'absolute w-2 h-2 border-cyan'
 
   return (
-    <>
-      {/* Main cursor glow */}
-      <motion.div
-        className="fixed top-0 left-0 pointer-events-none z-[9999] hidden md:block"
-        style={{
-          x: cursorXSpring,
-          y: cursorYSpring,
-          translateX: '-50%',
-          translateY: '-50%',
-        }}
-      >
-        <div
-          className="w-4 h-4 rounded-full"
-          style={{
-            background: 'rgba(0, 212, 255, 0.9)',
-            boxShadow: '0 0 20px rgba(0, 212, 255, 0.9), 0 0 60px rgba(0, 212, 255, 0.4)',
-          }}
+    <motion.div
+      className="fixed top-0 left-0 z-[9999] pointer-events-none hidden md:block"
+      style={{ x: px, y: py, translateX: '-50%', translateY: '-50%' }}
+      aria-hidden="true"
+    >
+      <div className="relative w-8 h-8">
+        <i className={`${bracket} left-0  top-0    border-l-4 border-t-4`} />
+        <i className={`${bracket} right-0 top-0    border-r-4 border-t-4`} />
+        <i className={`${bracket} left-0  bottom-0 border-l-4 border-b-4`} />
+        <i className={`${bracket} right-0 bottom-0 border-r-4 border-b-4`} />
+        <i
+          className="absolute left-1/2 top-1/2 w-1 h-1 -translate-x-1/2 -translate-y-1/2 animate-pixel-blink"
+          style={{ background: '#ff4d9d' }}
         />
-      </motion.div>
-
-      {/* Trailing glow */}
-      <motion.div
-        className="fixed top-0 left-0 pointer-events-none z-[9998] hidden md:block"
-        style={{
-          x: trailXSpring,
-          y: trailYSpring,
-          translateX: '-50%',
-          translateY: '-50%',
-        }}
-      >
-        <div
-          className="w-40 h-40 rounded-full opacity-10"
-          style={{
-            background: 'radial-gradient(circle, rgba(0, 212, 255, 0.6) 0%, rgba(168, 85, 247, 0.2) 50%, transparent 70%)',
-          }}
-        />
-      </motion.div>
-    </>
+      </div>
+    </motion.div>
   )
 }

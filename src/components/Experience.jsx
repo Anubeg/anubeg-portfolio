@@ -1,12 +1,13 @@
 import React from 'react'
 import { motion } from 'framer-motion'
-import { Briefcase, Calendar, MapPin } from 'lucide-react'
+import { Calendar, MapPin } from 'lucide-react'
+import { PixelPanel, SectionLabel, PixelHeading, PixelSubtext, PixelBullet, PixelDot } from './PixelUI'
 
 const experiences = [
   {
     company: 'MISUMI Nepal',
     logo: 'M',
-    logoColor: '#6366f1',
+    logoColor: '#3de1ff',
     location: 'Pokhara, Nepal',
     roles: [
       {
@@ -39,7 +40,7 @@ const experiences = [
   {
     company: 'Tuki Soft Pvt. Ltd',
     logo: 'T',
-    logoColor: '#10b981',
+    logoColor: '#4dff9e',
     location: 'Nepal',
     roles: [
       {
@@ -62,98 +63,85 @@ function ExperienceCard({ experience, index }) {
   return (
     <motion.div
       className="relative"
-      initial={{ opacity: 0, x: -30 }}
+      initial={{ opacity: 0, x: -20 }}
       whileInView={{ opacity: 1, x: 0 }}
-      viewport={{ once: true, margin: '-50px' }}
-      transition={{ delay: index * 0.2, duration: 0.8, ease: [0.23, 1, 0.32, 1] }}
+      viewport={{ once: true, margin: '-40px' }}
+      transition={{ delay: index * 0.1, duration: 0.5 }}
     >
-      {/* Timeline dot */}
-      <div className="absolute left-6 top-8 z-10">
-        <motion.div
-          className="w-3 h-3 rounded-full border-2"
-          style={{
-            background: experience.logoColor,
-            borderColor: experience.logoColor,
-            boxShadow: `0 0 12px ${experience.logoColor}60`,
-          }}
+      {/* Quest marker — a square node on the rail */}
+      <div className="absolute left-4 top-4 z-10">
+        <motion.span
+          className="block w-4 h-4 border-4 border-ink"
+          style={{ background: experience.logoColor }}
           initial={{ scale: 0 }}
           whileInView={{ scale: 1 }}
           viewport={{ once: true }}
-          transition={{ delay: index * 0.2 + 0.3, type: 'spring' }}
+          transition={{ delay: index * 0.1 + 0.2, duration: 0.2 }}
         />
       </div>
 
-      <div className="ml-16">
+      <div className="ml-14 md:ml-16">
         {/* Company header */}
-        <div className="flex items-center gap-4 mb-6">
-          <div
-            className="w-12 h-12 rounded-2xl flex items-center justify-center text-white font-bold text-lg flex-shrink-0"
-            style={{
-              background: `linear-gradient(135deg, ${experience.logoColor}30, ${experience.logoColor}10)`,
-              border: `1px solid ${experience.logoColor}30`,
-            }}
+        <div className="flex items-center gap-4 mb-5">
+          <span
+            className="w-12 h-12 border-4 border-ink flex items-center justify-center font-pixel text-p16 text-ink flex-shrink-0"
+            style={{ background: experience.logoColor }}
           >
             {experience.logo}
-          </div>
-          <div>
-            <h3 className="text-white font-bold text-lg">{experience.company}</h3>
-            <div className="flex items-center gap-1 text-[#444444] text-xs mt-0.5">
-              <MapPin size={10} />
+          </span>
+          <div className="min-w-0">
+            <h3 className="font-pixel text-p10 md:text-p12 text-paper break-words">
+              {experience.company}
+            </h3>
+            <div className="flex items-center gap-1.5 font-body text-lg text-dimmer mt-1">
+              <MapPin size={12} strokeWidth={3} />
               {experience.location}
             </div>
           </div>
         </div>
 
         {/* Roles */}
-        <div className="space-y-4">
+        <div className="space-y-5">
           {experience.roles.map((role, ri) => (
-            <motion.div
+            <PixelPanel
               key={role.title}
-              className="glass-card p-5 rounded-2xl"
-              initial={{ opacity: 0, y: 20 }}
+              color={experience.logoColor}
+              className="p-5 pixel-lift"
+              initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: index * 0.2 + ri * 0.1 + 0.2, duration: 0.6 }}
-              whileHover={{ y: -3 }}
+              transition={{ delay: index * 0.1 + ri * 0.08 + 0.15, duration: 0.4 }}
             >
-              <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <h4 className="text-white font-semibold text-sm">{role.title}</h4>
-                    {role.current && (
-                      <span
-                        className="px-2 py-0.5 rounded-full text-xs"
-                        style={{
-                          background: 'rgba(16, 185, 129, 0.1)',
-                          border: '1px solid rgba(16, 185, 129, 0.3)',
-                          color: '#10b981',
-                        }}
-                      >
-                        Current
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-2 text-[#444444] text-xs">
-                    <Calendar size={10} />
-                    {role.period}
-                    <span className="w-1 h-1 rounded-full bg-[#333333]" />
-                    {role.type}
-                  </div>
+              <div className="mb-4">
+                <div className="flex items-center gap-3 mb-2 flex-wrap">
+                  <h4 className="font-pixel text-p10 text-paper pixel-lead">{role.title}</h4>
+                  {role.current && (
+                    <span
+                      className="inline-flex items-center gap-2 border-2 border-green px-2 py-1 font-pixel text-p8 uppercase"
+                      style={{ background: 'rgba(77,255,158,0.10)', color: '#4dff9e' }}
+                    >
+                      <PixelDot color="#4dff9e" />
+                      Current
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 font-body text-lg text-dim flex-wrap">
+                  <Calendar size={12} strokeWidth={3} />
+                  {role.period}
+                  <span className="w-1.5 h-1.5 bg-line" />
+                  {role.type}
                 </div>
               </div>
 
               <ul className="space-y-2">
                 {role.responsibilities.map((resp, i) => (
-                  <li key={i} className="flex items-start gap-2 text-[#666666] text-sm">
-                    <span
-                      className="mt-2 w-1 h-1 rounded-full flex-shrink-0"
-                      style={{ background: experience.logoColor }}
-                    />
+                  <li key={i} className="flex items-start gap-3 font-body text-lg text-dim leading-snug">
+                    <PixelBullet color={experience.logoColor} />
                     {resp}
                   </li>
                 ))}
               </ul>
-            </motion.div>
+            </PixelPanel>
           ))}
         </div>
       </div>
@@ -163,49 +151,23 @@ function ExperienceCard({ experience, index }) {
 
 export default function Experience() {
   return (
-    <section id="experience" className="relative py-32 px-6 overflow-hidden">
-      <div className="absolute inset-0 noise opacity-30" />
-      <div
-        className="absolute right-0 top-1/2 -translate-y-1/2 w-80 h-80 rounded-full opacity-8 blur-3xl"
-        style={{ background: 'radial-gradient(circle, #8b5cf6, transparent)' }}
-      />
-
+    <section id="experience" className="relative py-24 md:py-32 px-6 overflow-hidden">
       <div className="relative z-10 max-w-4xl mx-auto">
-        {/* Section label */}
-        <motion.div
-          className="flex items-center gap-3 mb-4"
-          initial={{ opacity: 0, x: -20 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
-          <div className="h-[1px] w-8 bg-[#6366f1]" />
-          <span className="text-[#6366f1] text-sm font-medium tracking-widest uppercase">Experience</span>
-        </motion.div>
+        <SectionLabel color="#4dff9e">Experience</SectionLabel>
 
-        <motion.h2
-          className="text-4xl md:text-5xl font-bold text-white mb-4"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, ease: [0.23, 1, 0.32, 1] }}
-        >
-          Where I've worked
-        </motion.h2>
-        <motion.p
-          className="text-[#555555] mb-14 max-w-xl"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.2, duration: 0.7 }}
-        >
+        <PixelHeading className="mb-5">Where I&apos;ve worked</PixelHeading>
+        <PixelSubtext className="mb-12 max-w-xl">
           My professional journey in technology and development.
-        </motion.p>
+        </PixelSubtext>
 
-        {/* Timeline */}
         <div className="relative">
-          {/* Timeline line */}
-          <div className="absolute left-[29px] top-8 bottom-8 w-[1px] timeline-line" />
+          {/* Dashed pixel rail instead of a gradient line */}
+          <div
+            className="absolute left-[22px] top-6 bottom-6 w-1"
+            style={{
+              backgroundImage: 'repeating-linear-gradient(180deg, #4a3f9e 0 6px, transparent 6px 12px)',
+            }}
+          />
 
           <div className="space-y-12">
             {experiences.map((exp, i) => (

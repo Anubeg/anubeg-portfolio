@@ -1,14 +1,14 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { motion } from 'framer-motion'
-import { Github, ExternalLink, ArrowUpRight } from 'lucide-react'
+import { Github, ArrowUpRight } from 'lucide-react'
+import { SectionLabel, PixelHeading } from './PixelUI'
 
 const projects = [
   {
     title: 'Job Portal Website',
     description: 'Designed and developed a full-featured job portal platform with authentication, admin management, and job listing systems.',
     tags: ['Laravel', 'PHP', 'MySQL'],
-    color: '#6366f1',
-    featured: true,
+    color: '#3de1ff',
     github: 'https://github.com/Anubeg',
     category: 'Full-Stack',
   },
@@ -16,8 +16,7 @@ const projects = [
     title: 'MealMate Food Management App',
     description: 'Created a mobile application for meal tracking and food inventory management with real-time Firebase sync.',
     tags: ['Android Studio', 'Java', 'Firebase'],
-    color: '#f59e0b',
-    featured: true,
+    color: '#ffd53d',
     github: 'https://github.com/Anubeg',
     category: 'Mobile',
   },
@@ -25,8 +24,7 @@ const projects = [
     title: 'Hospital Management System',
     description: 'Built a hybrid relational and document-based database management system for healthcare operations.',
     tags: ['Oracle SQL', 'MongoDB'],
-    color: '#10b981',
-    featured: false,
+    color: '#4dff9e',
     github: 'https://github.com/Anubeg',
     category: 'Database',
   },
@@ -34,8 +32,7 @@ const projects = [
     title: 'Air Quality Detection ML Model',
     description: 'Developed a machine learning model to predict air quality levels using environmental datasets and classification algorithms.',
     tags: ['Python', 'Machine Learning'],
-    color: '#06b6d4',
-    featured: false,
+    color: '#ff8a3d',
     github: 'https://github.com/Anubeg',
     category: 'ML',
   },
@@ -43,8 +40,7 @@ const projects = [
     title: 'Secure Login System',
     description: 'Implemented a secure authentication system with enhanced frontend validation and security handling.',
     tags: ['PHP', 'JavaScript'],
-    color: '#ec4899',
-    featured: false,
+    color: '#ff4d9d',
     github: 'https://github.com/Anubeg',
     category: 'Security',
   },
@@ -52,149 +48,111 @@ const projects = [
     title: 'E-commerce Website',
     description: 'Built a responsive e-commerce website with product and content management functionality using WordPress.',
     tags: ['WordPress'],
-    color: '#8b5cf6',
-    featured: false,
+    color: '#b06bff',
     github: 'https://github.com/Anubeg',
     category: 'Web',
   },
 ]
 
 function ProjectCard({ project, index }) {
-  const [hovered, setHovered] = useState(false)
-
   return (
     <motion.div
-      className="group relative glass-card rounded-2xl overflow-hidden cursor-pointer"
-      initial={{ opacity: 0, y: 40 }}
+      className="group border-4 border-line bg-surface flex flex-col pixel-lift"
+      initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-50px' }}
-      transition={{ delay: index * 0.1, duration: 0.7, ease: [0.23, 1, 0.32, 1] }}
-      onHoverStart={() => setHovered(true)}
-      onHoverEnd={() => setHovered(false)}
-      whileHover={{ y: -8 }}
+      viewport={{ once: true, margin: '-40px' }}
+      transition={{ delay: index * 0.06, duration: 0.4 }}
+      style={{ boxShadow: '8px 8px 0 0 #08060f' }}
     >
-      {/* Gradient accent top */}
-      <div
-        className="h-[2px] w-full transition-all duration-500"
-        style={{
-          background: hovered
-            ? `linear-gradient(90deg, transparent, ${project.color}, transparent)`
-            : `linear-gradient(90deg, transparent, ${project.color}40, transparent)`,
-        }}
-      />
+      {/* Solid colour bar — the cabinet marquee */}
+      <div className="h-2 w-full" style={{ background: project.color }} />
 
-      <div className="p-6">
+      <div className="p-5 flex flex-col flex-1">
         {/* Header */}
-        <div className="flex items-start justify-between mb-4">
-          <div>
-            <div
-              className="px-2.5 py-1 rounded-lg text-xs font-medium mb-3 inline-block"
+        <div className="flex items-start justify-between gap-3 mb-4">
+          <div className="min-w-0">
+            <span
+              className="inline-block border-2 px-2 py-1 mb-3 font-pixel text-p8 uppercase leading-none"
               style={{
-                background: `${project.color}15`,
-                border: `1px solid ${project.color}30`,
+                borderColor: project.color,
                 color: project.color,
+                background: `${project.color}1a`,
               }}
             >
               {project.category}
-            </div>
-            <h3 className="text-white font-bold text-lg leading-tight">{project.title}</h3>
+            </span>
+            <h3 className="font-pixel text-p10 text-paper pixel-lead break-words">
+              {project.title}
+            </h3>
           </div>
-          <motion.div
-            className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity"
+
+          <a
+            href={project.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${project.title} on GitHub`}
+            className="w-9 h-9 border-2 border-line text-dim flex items-center justify-center flex-shrink-0 transition-colors duration-100 hover:text-ink"
+            style={{ background: '#241d52' }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = project.color
+              e.currentTarget.style.borderColor = project.color
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = '#241d52'
+              e.currentTarget.style.borderColor = '#4a3f9e'
+            }}
           >
-            <a
-              href={project.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-[#555555] hover:text-white transition-colors"
-              style={{ background: 'rgba(255,255,255,0.05)' }}
-            >
-              <Github size={14} />
-            </a>
-          </motion.div>
+            <Github size={15} strokeWidth={3} />
+          </a>
         </div>
 
         {/* Description */}
-        <p className="text-[#666666] text-sm leading-relaxed mb-5">{project.description}</p>
+        <p className="font-body text-lg leading-snug text-dim mb-5 flex-1">
+          {project.description}
+        </p>
 
         {/* Tags */}
         <div className="flex flex-wrap gap-2">
           {project.tags.map((tag) => (
             <span
               key={tag}
-              className="px-2.5 py-1 rounded-lg text-xs font-medium"
-              style={{
-                background: 'rgba(255,255,255,0.04)',
-                border: '1px solid rgba(255,255,255,0.07)',
-                color: '#666666',
-              }}
+              className="border-2 border-line px-2 py-1 font-body text-base leading-none text-dim"
+              style={{ background: '#1c1740' }}
             >
               {tag}
             </span>
           ))}
         </div>
       </div>
-
-      {/* Hover glow */}
-      <motion.div
-        className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-        style={{
-          background: `radial-gradient(circle at center, ${project.color}06, transparent 70%)`,
-        }}
-      />
     </motion.div>
   )
 }
 
 export default function Projects() {
   return (
-    <section id="projects" className="relative py-32 px-6 overflow-hidden">
-      <div className="absolute inset-0 noise opacity-30" />
-      <div
-        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] rounded-full opacity-5 blur-3xl"
-        style={{ background: 'radial-gradient(ellipse, #6366f1, #8b5cf6, transparent)' }}
-      />
-
+    <section id="projects" className="relative py-24 md:py-32 px-6 overflow-hidden">
       <div className="relative z-10 max-w-6xl mx-auto">
-        {/* Section label */}
-        <motion.div
-          className="flex items-center gap-3 mb-4"
-          initial={{ opacity: 0, x: -20 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
-          <div className="h-[1px] w-8 bg-[#6366f1]" />
-          <span className="text-[#6366f1] text-sm font-medium tracking-widest uppercase">Projects</span>
-        </motion.div>
+        <SectionLabel color="#ffd53d">Projects</SectionLabel>
 
-        <div className="flex flex-wrap items-end justify-between gap-6 mb-14">
-          <motion.h2
-            className="text-4xl md:text-5xl font-bold text-white"
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, ease: [0.23, 1, 0.32, 1] }}
-          >
-            Featured work
-          </motion.h2>
+        <div className="flex flex-wrap items-end justify-between gap-6 mb-12">
+          <PixelHeading>Featured work</PixelHeading>
+
           <motion.a
             href="https://github.com/Anubeg"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 text-[#6366f1] text-sm hover:text-white transition-colors group"
+            className="flex items-center gap-2 font-pixel text-p8 uppercase text-cyan transition-colors duration-100 hover:text-yellow"
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            transition={{ delay: 0.3 }}
+            transition={{ delay: 0.2 }}
           >
             View all on GitHub
-            <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+            <ArrowUpRight size={13} strokeWidth={3} />
           </motion.a>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {projects.map((project, i) => (
             <ProjectCard key={project.title} project={project} index={i} />
           ))}

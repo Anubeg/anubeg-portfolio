@@ -1,6 +1,7 @@
 import React from 'react'
-import { motion } from 'framer-motion'
 import { GraduationCap, Calendar, Award } from 'lucide-react'
+import PixelSprite, { STAR } from './PixelSprite'
+import { PixelPanel, SectionLabel, PixelHeading, PixelSubtext, PixelIconBox } from './PixelUI'
 
 const educationData = [
   {
@@ -8,8 +9,8 @@ const educationData = [
     institution: 'International School of Management and Technology (ISMT)',
     location: 'Pokhara, Nepal',
     year: '2025',
-    type: 'Bachelor\'s Degree',
-    color: '#6366f1',
+    type: "Bachelor's Degree",
+    color: '#3de1ff',
     icon: GraduationCap,
     description: 'Comprehensive study of computer systems, software engineering, and modern development practices.',
   },
@@ -19,7 +20,7 @@ const educationData = [
     location: 'Nepal',
     year: '2020',
     type: 'Secondary Education',
-    color: '#8b5cf6',
+    color: '#b06bff',
     icon: Award,
     description: 'Foundation studies in management and Computer sciences.',
   },
@@ -29,7 +30,7 @@ const educationData = [
     location: 'Nepal',
     year: '2018',
     type: 'Basic Education',
-    color: '#06b6d4',
+    color: '#4dff9e',
     icon: Award,
     description: 'Completion of foundational national curriculum.',
   },
@@ -37,90 +38,63 @@ const educationData = [
 
 export default function Education() {
   return (
-    <section id="education" className="relative py-32 px-6 overflow-hidden">
-      <div className="absolute inset-0 noise opacity-30" />
-
+    <section id="education" className="relative py-24 md:py-32 px-6 overflow-hidden">
       <div className="relative z-10 max-w-5xl mx-auto">
-        {/* Section label */}
-        <motion.div
-          className="flex items-center gap-3 mb-4"
-          initial={{ opacity: 0, x: -20 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
-          <div className="h-[1px] w-8 bg-[#6366f1]" />
-          <span className="text-[#6366f1] text-sm font-medium tracking-widest uppercase">Education</span>
-        </motion.div>
+        <SectionLabel color="#ff8a3d">Education</SectionLabel>
 
-        <motion.h2
-          className="text-4xl md:text-5xl font-bold text-white mb-4"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, ease: [0.23, 1, 0.32, 1] }}
-        >
-          Academic background
-        </motion.h2>
-        <motion.p
-          className="text-[#555555] mb-14 max-w-xl"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.2, duration: 0.7 }}
-        >
+        <PixelHeading className="mb-5">Academic background</PixelHeading>
+        <PixelSubtext className="mb-12 max-w-xl">
           My formal education and academic achievements.
-        </motion.p>
+        </PixelSubtext>
 
-        <div className="grid md:grid-cols-3 gap-6">
+        <div className="grid md:grid-cols-3 gap-7">
           {educationData.map((edu, index) => (
-            <motion.div
+            <PixelPanel
               key={edu.degree}
-              className="glass-card p-6 rounded-2xl group"
-              initial={{ opacity: 0, y: 40 }}
+              color={edu.color}
+              className="p-5 flex flex-col pixel-lift"
+              initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-50px' }}
-              transition={{ delay: index * 0.15, duration: 0.7, ease: [0.23, 1, 0.32, 1] }}
-              whileHover={{ y: -6 }}
+              viewport={{ once: true, margin: '-40px' }}
+              transition={{ delay: index * 0.08, duration: 0.4 }}
             >
-              {/* Icon */}
-              <div
-                className="w-12 h-12 rounded-2xl flex items-center justify-center mb-5"
-                style={{
-                  background: `${edu.color}15`,
-                  border: `1px solid ${edu.color}30`,
-                }}
-              >
-                <edu.icon size={22} style={{ color: edu.color }} />
+              {/* Icon + unlocked-achievement star */}
+              <div className="flex items-start justify-between mb-5">
+                <PixelIconBox color={edu.color} size="w-12 h-12">
+                  <edu.icon size={20} strokeWidth={3} />
+                </PixelIconBox>
+                <span className="animate-pixel-twinkle" title="Completed">
+                  <PixelSprite map={STAR} scale={3} />
+                </span>
               </div>
 
-              {/* Type badge */}
               <span
-                className="px-2.5 py-1 rounded-lg text-xs font-medium mb-3 inline-block"
+                className="inline-block self-start border-2 px-2 py-1 mb-3 font-pixel text-p8 uppercase leading-none"
                 style={{
-                  background: `${edu.color}10`,
-                  border: `1px solid ${edu.color}25`,
+                  borderColor: edu.color,
                   color: edu.color,
+                  background: `${edu.color}1a`,
                 }}
               >
                 {edu.type}
               </span>
 
-              {/* Degree */}
-              <h3 className="text-white font-bold text-base mb-2 leading-tight">{edu.degree}</h3>
+              <h3 className="font-pixel text-p10 text-paper pixel-lead mb-3 break-words">
+                {edu.degree}
+              </h3>
 
-              {/* Institution */}
-              <p className="text-[#555555] text-sm mb-3">{edu.institution}</p>
+              <p className="font-body text-lg text-dim leading-snug mb-2">{edu.institution}</p>
+              <p className="font-body text-lg text-dimmer leading-snug mb-5 flex-1">
+                {edu.description}
+              </p>
 
-              {/* Description */}
-              <p className="text-[#444444] text-xs leading-relaxed mb-4">{edu.description}</p>
-
-              {/* Year */}
-              <div className="flex items-center gap-2 text-[#333333] text-xs">
-                <Calendar size={10} />
-                {edu.year} · {edu.location}
+              <div className="flex items-center gap-2 font-body text-lg text-dim pt-3 border-t-4 border-line">
+                <Calendar size={12} strokeWidth={3} />
+                {edu.year}
+                <span className="w-1.5 h-1.5 bg-line" />
+                {edu.location}
               </div>
-            </motion.div>
+            </PixelPanel>
           ))}
         </div>
       </div>

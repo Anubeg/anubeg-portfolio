@@ -1,6 +1,8 @@
 import React, { useState } from 'react'
 import { motion } from 'framer-motion'
-import { Github, Linkedin, Mail, Download, Send, MapPin, CheckCircle } from 'lucide-react'
+import { Github, Linkedin, Mail, Download, Send, MapPin, AlertTriangle } from 'lucide-react'
+import PixelSprite, { HEART } from './PixelSprite'
+import { PixelPanel, SectionLabel, PixelHeading, PixelSubtext, PixelButton, PixelIconBox, PixelDot } from './PixelUI'
 
 const contactLinks = [
   {
@@ -8,242 +10,331 @@ const contactLinks = [
     label: 'Email',
     value: 'anubeg.kc1@gmail.com',
     href: 'mailto:anubeg.kc1@gmail.com',
-    color: '#6366f1',
+    color: '#3de1ff',
   },
   {
     icon: Linkedin,
     label: 'LinkedIn',
     value: '/in/anubeg-kc',
     href: 'https://www.linkedin.com/in/anubeg-kc/',
-    color: '#0ea5e9',
+    color: '#b06bff',
   },
   {
     icon: Github,
     label: 'GitHub',
     value: 'github.com/anubegkc',
     href: 'https://github.com/Anubeg',
-    color: '#888888',
+    color: '#4dff9e',
   },
 ]
 
+const OWNER_EMAIL = 'anubeg.kc1@gmail.com'
+
+/*
+ * Web3Forms relays the submission to OWNER_EMAIL with no backend of
+ * our own. Its access key is designed to be public, so shipping it in
+ * the client bundle via a VITE_ var is safe.
+ *
+ * With no key configured the form does NOT pretend to send — it hands
+ * the message off to the visitor's mail client instead, so the button
+ * never claims something that did not happen.
+ */
+const ACCESS_KEY = import.meta.env.VITE_WEB3FORMS_KEY
+const isRelayConfigured = Boolean(ACCESS_KEY)
+
 export default function Contact() {
   const [formState, setFormState] = useState({ name: '', email: '', message: '' })
-  const [submitted, setSubmitted] = useState(false)
+  const [status, setStatus] = useState('idle') // idle | sending | sent | error
+  const [errorMessage, setErrorMessage] = useState('')
   const [focused, setFocused] = useState(null)
 
-  const handleSubmit = (e) => {
-    e.preventDefault()
-    // In production, connect to a form service like Formspree
-    setSubmitted(true)
-    setTimeout(() => setSubmitted(false), 4000)
-    setFormState({ name: '', email: '', message: '' })
+  const openMailClient = () => {
+    const subject = `Portfolio enquiry from ${formState.name || 'a visitor'}`
+    const body = `${formState.message}\n\n—\n${formState.name}\n${formState.email}`
+    window.location.href =
+      `mailto:${OWNER_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
   }
 
-  const inputClass = (name) => `
-    w-full bg-[#0f0f0f] border rounded-xl px-4 py-3.5 text-white text-sm outline-none
-    transition-all duration-300 placeholder-[#333333]
-    ${focused === name
-      ? 'border-[#6366f1] shadow-[0_0_0_3px_rgba(99,102,241,0.1)]'
-      : 'border-[#1a1a1a] hover:border-[#252525]'
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+
+    if (!isRelayConfigured) {
+      openMailClient()
+      return
     }
+
+    setStatus('sending')
+    setErrorMessage('')
+
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          access_key: ACCESS_KEY,
+          name: formState.name,
+          email: formState.email,
+          message: formState.message,
+          subject: `Portfolio enquiry from ${formState.name}`,
+          from_name: 'Portfolio Contact Form',
+        }),
+      })
+
+      const data = await res.json().catch(() => ({}))
+
+      if (!res.ok || data.success === false) {
+        throw new Error(data.message || `Request failed (HTTP ${res.status})`)
+      }
+
+      setStatus('sent')
+      setFormState({ name: '', email: '', message: '' })
+      setTimeout(() => setStatus('idle'), 8000)
+    } catch (err) {
+      setStatus('error')
+      setErrorMessage(err.message || 'Something went wrong.')
+    }
+  }
+
+  const sending = status === 'sending'
+
+  const inputClass = (name) => `
+    w-full bg-ink border-4 px-3 py-3 font-body text-xl text-paper outline-none
+    transition-colors duration-100 placeholder-dimmer
+    disabled:opacity-50
+    ${focused === name ? 'border-yellow' : 'border-line hover:border-violet'}
   `
 
   return (
-    <section id="contact" className="relative py-32 px-6 overflow-hidden">
-      <div className="absolute inset-0 noise opacity-30" />
-      <div
-        className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] rounded-full opacity-10 blur-3xl"
-        style={{ background: 'radial-gradient(ellipse, #6366f1, #8b5cf6, transparent)' }}
-      />
-
+    <section id="contact" className="relative py-24 md:py-32 px-6 overflow-hidden">
       <div className="relative z-10 max-w-5xl mx-auto">
-        {/* Section label */}
-        <motion.div
-          className="flex items-center gap-3 mb-4"
-          initial={{ opacity: 0, x: -20 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-        >
-          <div className="h-[1px] w-8 bg-[#6366f1]" />
-          <span className="text-[#6366f1] text-sm font-medium tracking-widest uppercase">Contact</span>
-        </motion.div>
+        <SectionLabel color="#ff4d9d">Contact</SectionLabel>
 
-        <motion.h2
-          className="text-4xl md:text-5xl font-bold text-white mb-4"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, ease: [0.23, 1, 0.32, 1] }}
-        >
-          Let's work together
-        </motion.h2>
-        <motion.p
-          className="text-[#555555] mb-14 max-w-xl"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.2, duration: 0.7 }}
-        >
-          Have a project in mind? I'd love to hear about it. Send me a message and let's talk.
-        </motion.p>
+        <PixelHeading className="mb-5">Let&apos;s work together</PixelHeading>
+        <PixelSubtext className="mb-12 max-w-xl">
+          Have a project in mind? I&apos;d love to hear about it. Send me a message and let&apos;s talk.
+        </PixelSubtext>
 
         <div className="grid lg:grid-cols-2 gap-12">
-          {/* Left: Contact info */}
+          {/* ── Left: contact info ── */}
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
+            initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.8, ease: [0.23, 1, 0.32, 1] }}
+            transition={{ duration: 0.5 }}
           >
-            {/* Location */}
-            <div className="flex items-center gap-3 text-[#444444] text-sm mb-8">
-              <MapPin size={14} />
+            <div className="flex items-center gap-2 font-body text-xl text-dim mb-6">
+              <MapPin size={14} strokeWidth={3} className="text-pink" />
               Pokhara, Nepal
             </div>
 
-            {/* Status */}
             <div
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl mb-8 text-sm"
-              style={{
-                background: 'rgba(16, 185, 129, 0.08)',
-                border: '1px solid rgba(16, 185, 129, 0.2)',
-                color: '#10b981',
-              }}
+              className="inline-flex items-center gap-2.5 px-3 py-2.5 mb-8 border-4 border-green font-pixel text-p8 uppercase leading-relaxed"
+              style={{ background: 'rgba(77,255,158,0.10)', color: '#4dff9e' }}
             >
-              <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-              Available for freelance & full-time opportunities
+              <PixelDot color="#4dff9e" />
+              Available for freelance &amp; full-time
             </div>
 
-            {/* Contact links */}
-            <div className="space-y-4 mb-10">
+            <div className="space-y-5 mb-9">
               {contactLinks.map((link, i) => (
-                <motion.a
+                <PixelPanel
                   key={link.label}
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-4 p-4 rounded-xl glass-card group"
-                  initial={{ opacity: 0, y: 20 }}
+                  color={link.color}
+                  className="pixel-lift"
+                  initial={{ opacity: 0, y: 14 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: i * 0.1, duration: 0.6 }}
-                  whileHover={{ x: 4 }}
+                  transition={{ delay: i * 0.08, duration: 0.4 }}
                 >
-                  <div
-                    className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-                    style={{
-                      background: `${link.color}15`,
-                      border: `1px solid ${link.color}30`,
-                    }}
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-4 p-4"
                   >
-                    <link.icon size={16} style={{ color: link.color }} />
-                  </div>
-                  <div>
-                    <div className="text-[#444444] text-xs mb-0.5">{link.label}</div>
-                    <div className="text-white text-sm font-medium group-hover:text-[#a5b4fc] transition-colors">
-                      {link.value}
-                    </div>
-                  </div>
-                </motion.a>
+                    <PixelIconBox color={link.color} size="w-11 h-11">
+                      <link.icon size={17} strokeWidth={3} />
+                    </PixelIconBox>
+                    <span className="min-w-0">
+                      <span className="block font-pixel text-p8 uppercase text-dimmer mb-1.5">
+                        {link.label}
+                      </span>
+                      <span className="block font-body text-xl text-paper leading-none truncate">
+                        {link.value}
+                      </span>
+                    </span>
+                  </a>
+                </PixelPanel>
               ))}
             </div>
 
-            {/* Resume download */}
-            <motion.a
-              href="#"
-              onClick={(e) => e.preventDefault()}
-              className="flex items-center gap-3 px-6 py-3.5 rounded-xl font-medium text-white w-fit"
-              style={{
-                background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
-                boxShadow: '0 0 30px rgba(99, 102, 241, 0.3)',
-              }}
-              whileHover={{ scale: 1.02, boxShadow: '0 0 40px rgba(99, 102, 241, 0.5)' }}
-              whileTap={{ scale: 0.98 }}
+            <PixelButton
+              as="a"
+              href="/Anubeg_KC_Resume.pdf"
+              download="Anubeg_KC_Resume.pdf"
+              color="#ffd53d"
             >
-              <Download size={16} />
+              <Download size={13} strokeWidth={3} />
               Download Resume
-            </motion.a>
+            </PixelButton>
           </motion.div>
 
-          {/* Right: Contact form */}
+          {/* ── Right: form styled as an RPG dialog box ── */}
           <motion.div
-            initial={{ opacity: 0, x: 30 }}
+            initial={{ opacity: 0, x: 20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.8, ease: [0.23, 1, 0.32, 1] }}
+            transition={{ duration: 0.5 }}
           >
-            {submitted ? (
-              <motion.div
-                className="h-full flex flex-col items-center justify-center text-center p-8"
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-              >
-                <div
-                  className="w-16 h-16 rounded-full flex items-center justify-center mb-4"
-                  style={{ background: 'rgba(16, 185, 129, 0.15)', border: '1px solid rgba(16, 185, 129, 0.3)' }}
-                >
-                  <CheckCircle size={28} className="text-green-400" />
+            <div
+              className="border-4 border-cyan bg-surface p-6"
+              style={{ boxShadow: '8px 8px 0 0 #08060f' }}
+            >
+              {status === 'sent' ? (
+                <div className="flex flex-col items-center justify-center text-center py-12 gap-5">
+                  <span className="animate-pixel-bob">
+                    <PixelSprite map={HEART} scale={6} />
+                  </span>
+                  <h3 className="font-pixel text-p14 text-green pixel-lead">MESSAGE SENT!</h3>
+                  <p className="font-body text-xl text-dim">
+                    Thanks for reaching out. I&apos;ll get back to you soon.
+                  </p>
                 </div>
-                <h3 className="text-white font-bold text-xl mb-2">Message sent!</h3>
-                <p className="text-[#555555] text-sm">Thanks for reaching out. I'll get back to you soon.</p>
-              </motion.div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <label className="block text-[#444444] text-xs mb-2 tracking-wide">Name</label>
+              ) : (
+                <form onSubmit={handleSubmit} className="space-y-5">
+                  {/* Dialog-box header */}
+                  <div className="flex items-center gap-2 pb-4 border-b-4 border-line">
+                    <span className="w-2 h-2 bg-pink" />
+                    <span className="font-pixel text-p8 uppercase text-paper tracking-wider">
+                      New Message
+                    </span>
+                    <span className="ml-auto font-pixel text-p8 text-dimmer animate-pixel-blink">
+                      &#9654;
+                    </span>
+                  </div>
+
+                  <div>
+                    <label htmlFor="c-name" className="block font-pixel text-p8 uppercase text-dim mb-2">
+                      Name
+                    </label>
+                    <input
+                      id="c-name"
+                      name="name"
+                      type="text"
+                      placeholder="Your name"
+                      value={formState.name}
+                      onChange={(e) => setFormState({ ...formState, name: e.target.value })}
+                      onFocus={() => setFocused('name')}
+                      onBlur={() => setFocused(null)}
+                      className={inputClass('name')}
+                      disabled={sending}
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="c-email" className="block font-pixel text-p8 uppercase text-dim mb-2">
+                      Email
+                    </label>
+                    <input
+                      id="c-email"
+                      name="email"
+                      type="email"
+                      placeholder="your@email.com"
+                      value={formState.email}
+                      onChange={(e) => setFormState({ ...formState, email: e.target.value })}
+                      onFocus={() => setFocused('email')}
+                      onBlur={() => setFocused(null)}
+                      className={inputClass('email')}
+                      disabled={sending}
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="c-message" className="block font-pixel text-p8 uppercase text-dim mb-2">
+                      Message
+                    </label>
+                    <textarea
+                      id="c-message"
+                      name="message"
+                      placeholder="Tell me about your project..."
+                      value={formState.message}
+                      onChange={(e) => setFormState({ ...formState, message: e.target.value })}
+                      onFocus={() => setFocused('message')}
+                      onBlur={() => setFocused(null)}
+                      className={`${inputClass('message')} resize-none`}
+                      rows={5}
+                      disabled={sending}
+                      required
+                    />
+                  </div>
+
+                  {/* Spam honeypot — bots fill this, humans never see it */}
                   <input
-                    type="text"
-                    placeholder="Your name"
-                    value={formState.name}
-                    onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                    onFocus={() => setFocused('name')}
-                    onBlur={() => setFocused(null)}
-                    className={inputClass('name')}
-                    required
+                    type="checkbox"
+                    name="botcheck"
+                    className="hidden"
+                    style={{ display: 'none' }}
+                    tabIndex={-1}
+                    aria-hidden="true"
                   />
-                </div>
-                <div>
-                  <label className="block text-[#444444] text-xs mb-2 tracking-wide">Email</label>
-                  <input
-                    type="email"
-                    placeholder="your@email.com"
-                    value={formState.email}
-                    onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                    onFocus={() => setFocused('email')}
-                    onBlur={() => setFocused(null)}
-                    className={inputClass('email')}
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-[#444444] text-xs mb-2 tracking-wide">Message</label>
-                  <textarea
-                    placeholder="Tell me about your project..."
-                    value={formState.message}
-                    onChange={(e) => setFormState({ ...formState, message: e.target.value })}
-                    onFocus={() => setFocused('message')}
-                    onBlur={() => setFocused(null)}
-                    className={`${inputClass('message')} resize-none`}
-                    rows={5}
-                    required
-                  />
-                </div>
-                <motion.button
-                  type="submit"
-                  className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl font-medium text-white"
-                  style={{
-                    background: 'linear-gradient(135deg, #6366f1, #8b5cf6)',
-                    boxShadow: '0 0 20px rgba(99, 102, 241, 0.3)',
-                  }}
-                  whileHover={{ scale: 1.01, boxShadow: '0 0 30px rgba(99, 102, 241, 0.5)' }}
-                  whileTap={{ scale: 0.99 }}
-                >
-                  Send Message
-                  <Send size={15} />
-                </motion.button>
-              </form>
-            )}
+
+                  {status === 'error' && (
+                    <div
+                      className="flex items-start gap-3 p-3 border-4 border-pink font-body text-lg"
+                      style={{ background: 'rgba(255,77,157,0.10)', color: '#ff4d9d' }}
+                      role="alert"
+                    >
+                      <AlertTriangle size={16} strokeWidth={3} className="mt-1 flex-shrink-0" />
+                      <span className="min-w-0">
+                        <span className="block font-pixel text-p8 uppercase mb-1.5">Send failed</span>
+                        <span className="block leading-snug break-words">{errorMessage}</span>
+                        <button
+                          type="button"
+                          onClick={openMailClient}
+                          className="mt-2 underline text-cyan"
+                        >
+                          Email me directly instead
+                        </button>
+                      </span>
+                    </div>
+                  )}
+
+                  <PixelButton
+                    type="submit"
+                    color="#3de1ff"
+                    className="w-full !justify-center"
+                    disabled={sending}
+                    style={sending ? { opacity: 0.6, cursor: 'wait' } : undefined}
+                  >
+                    {sending ? (
+                      <>
+                        Sending
+                        <span className="animate-pixel-blink">...</span>
+                      </>
+                    ) : isRelayConfigured ? (
+                      <>
+                        Send Message
+                        <Send size={13} strokeWidth={3} />
+                      </>
+                    ) : (
+                      <>
+                        Open in Mail App
+                        <Mail size={13} strokeWidth={3} />
+                      </>
+                    )}
+                  </PixelButton>
+
+                  {!isRelayConfigured && (
+                    <p className="font-body text-base text-dimmer leading-snug">
+                      Direct sending is not configured yet, so this opens your mail app with the
+                      message pre-filled.
+                    </p>
+                  )}
+                </form>
+              )}
+            </div>
           </motion.div>
         </div>
       </div>

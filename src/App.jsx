@@ -11,6 +11,7 @@ import Contact from './components/Contact'
 import Footer from './components/Footer'
 import LoadingScreen from './components/LoadingScreen'
 import CursorGlow from './components/CursorGlow'
+import PixelBackdrop from './components/PixelBackdrop'
 
 export default function App() {
   const [isLoading, setIsLoading] = useState(true)
@@ -27,17 +28,20 @@ export default function App() {
         {isLoading ? (
           <LoadingScreen key="loading" onComplete={() => setIsLoading(false)} />
         ) : (
-          <main key="main" className="bg-[#080808] text-white overflow-x-hidden">
-            <Navbar />
-            <Hero />
-            <About />
-            <Skills />
-            <Experience />
-            <Projects />
-            <Education />
-            <Contact />
-            <Footer />
-          </main>
+          <>
+            <PixelBackdrop />
+            <main key="main" className="bg-transparent text-paper overflow-x-hidden">
+              <Navbar />
+              <Hero />
+              <About />
+              <Skills />
+              <Experience />
+              <Projects />
+              <Education />
+              <Contact />
+              <Footer />
+            </main>
+          </>
         )}
       </AnimatePresence>
     </>

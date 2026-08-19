@@ -1,10 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <defs>
-    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" style="stop-color:#6366f1"/>
-      <stop offset="100%" style="stop-color:#8b5cf6"/>
-    </linearGradient>
-  </defs>
-  <rect width="100" height="100" rx="20" fill="url(#grad)"/>
-  <text x="50" y="68" text-anchor="middle" fill="white" font-family="Inter,sans-serif" font-size="48" font-weight="700">A</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <rect width="16" height="16" fill="#08060f"/>
+  <rect x="1" y="1" width="14" height="14" fill="#b06bff"/>
+  <rect x="2" y="2" width="12" height="12" fill="#3de1ff"/>
+  <g fill="#08060f">
+    <rect x="6" y="4" width="4" height="1"/>
+    <rect x="5" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/>
+    <rect x="5" y="6" width="1" height="1"/><rect x="10" y="6" width="1" height="1"/>
+    <rect x="5" y="7" width="6" height="1"/>
+    <rect x="5" y="8" width="1" height="1"/><rect x="10" y="8" width="1" height="1"/>
+    <rect x="5" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/>
+    <rect x="5" y="10" width="1" height="1"/><rect x="10" y="10" width="1" height="1"/>
+  </g>
 </svg>

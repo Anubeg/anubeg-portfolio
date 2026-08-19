@@ -3,284 +3,192 @@
 @tailwind utilities;
 
 @layer base {
-  * {
+  *, *::before, *::after {
     box-sizing: border-box;
+  }
+
+  * {
     margin: 0;
     padding: 0;
   }
 
   html {
     scroll-behavior: smooth;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    background-color: #14102b;
   }
 
   body {
-    background-color: #050510;
-    color: #ffffff;
-    font-family: 'Inter', system-ui, sans-serif;
+    background-color: #14102b;
+    color: #f2eeff;
+    font-family: 'VT323', 'Courier New', monospace;
     overflow-x: hidden;
+    /* Pixel fonts must NOT be antialiased — this is what makes them read as pixels */
+    -webkit-font-smoothing: none;
+    font-smooth: never;
+    text-rendering: optimizeSpeed;
   }
 
-  /* Cyber scrollbar */
+  /* Everything renders hard-edged. Diagonals stair-step on purpose. */
+  svg {
+    shape-rendering: crispEdges;
+  }
+
+  img, canvas {
+    image-rendering: pixelated;
+  }
+
+  /* ── Chunky square scrollbar ── */
   ::-webkit-scrollbar {
-    width: 5px;
+    width: 16px;
+    height: 16px;
   }
   ::-webkit-scrollbar-track {
-    background: #050510;
+    background: #14102b;
+    border-left: 4px solid #241d52;
   }
   ::-webkit-scrollbar-thumb {
-    background: #0d1225;
-    border-radius: 3px;
+    background: #3de1ff;
+    border: 4px solid #14102b;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #00d4ff;
-    box-shadow: 0 0 8px #00d4ff;
+    background: #ff4d9d;
+  }
+  ::-webkit-scrollbar-corner {
+    background: #14102b;
   }
 
-  /* Selection */
   ::selection {
-    background: rgba(0, 212, 255, 0.25);
-    color: #ffffff;
+    background: #ff4d9d;
+    color: #08060f;
+  }
+
+  /* Keyboard focus reads as an arcade highlight */
+  :focus-visible {
+    outline: 4px solid #ffd53d;
+    outline-offset: 2px;
+  }
+
+  input, textarea, button {
+    font-family: inherit;
   }
 }
 
 @layer utilities {
-  /* ── Gradient text ── */
-  .text-gradient {
-    background: linear-gradient(135deg, #ffffff 0%, #80e8ff 45%, #00d4ff 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
+  /* ─────────────────────────────────────
+     Pixel frames
 
-  .text-gradient-accent {
-    background: linear-gradient(135deg, #00d4ff 0%, #a855f7 55%, #c084fc 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  /* ── Glass panels ── */
-  .glass {
-    background: rgba(0, 212, 255, 0.03);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(0, 212, 255, 0.08);
-  }
-
-  .glass-card {
-    background: rgba(5, 5, 20, 0.65);
-    backdrop-filter: blur(40px);
-    -webkit-backdrop-filter: blur(40px);
-    border: 1px solid rgba(0, 212, 255, 0.08);
-    transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
-  }
-
-  .glass-card:hover {
-    background: rgba(0, 212, 255, 0.04);
-    border-color: rgba(0, 212, 255, 0.28);
+     Built from four offset box-shadows rather than a border, which
+     leaves the corners empty — that notch is what sells the 8-bit
+     window look. --pf sets the frame colour, --pd the drop shadow.
+  ───────────────────────────────────── */
+  .pixel-frame {
     box-shadow:
-      0 0 40px rgba(0, 212, 255, 0.07),
-      inset 0 0 40px rgba(0, 212, 255, 0.02);
+      -4px 0    0 0 var(--pf, #4a3f9e),
+       4px 0    0 0 var(--pf, #4a3f9e),
+       0   -4px 0 0 var(--pf, #4a3f9e),
+       0    4px 0 0 var(--pf, #4a3f9e),
+       8px  8px 0 0 var(--pd, transparent);
   }
 
-  /* ── Neon glow utilities ── */
-  .glow-border {
-    border: 1px solid rgba(0, 212, 255, 0.4);
+  .pixel-frame-sm {
     box-shadow:
-      0 0 20px rgba(0, 212, 255, 0.15),
-      inset 0 0 20px rgba(0, 212, 255, 0.03);
+      -2px 0    0 0 var(--pf, #4a3f9e),
+       2px 0    0 0 var(--pf, #4a3f9e),
+       0   -2px 0 0 var(--pf, #4a3f9e),
+       0    2px 0 0 var(--pf, #4a3f9e),
+       4px  4px 0 0 var(--pd, transparent);
   }
 
-  .glow-text {
-    text-shadow: 0 0 20px rgba(0, 212, 255, 0.8), 0 0 40px rgba(0, 212, 255, 0.4);
+  /* Panels snap up on hover instead of easing */
+  .pixel-lift {
+    transition: transform 120ms steps(2, end);
+  }
+  .pixel-lift:hover {
+    transform: translate(-4px, -4px);
   }
 
-  .neon-cyan {
-    color: #00d4ff;
-    text-shadow: 0 0 12px rgba(0, 212, 255, 0.9);
+  /* ── Buttons: solid border + hard shadow + physical press ── */
+  .pixel-btn {
+    box-shadow: 6px 6px 0 0 var(--pd, #08060f);
+    transition: transform 100ms steps(2, end), box-shadow 100ms steps(2, end);
   }
-  .neon-purple {
-    color: #a855f7;
-    text-shadow: 0 0 12px rgba(168, 85, 247, 0.9);
+  .pixel-btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0 0 var(--pd, #08060f);
   }
-  .neon-green {
-    color: #00ff88;
-    text-shadow: 0 0 12px rgba(0, 255, 136, 0.9);
-  }
-
-  /* ── Noise overlay ── */
-  .noise {
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.025'/%3E%3C/svg%3E");
-    background-repeat: repeat;
-    background-size: 100px 100px;
+  .pixel-btn:active {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 0 var(--pd, #08060f);
   }
 
-  /* ── Gradient border ── */
-  .gradient-border {
-    position: relative;
+  /* ─────────────────────────────────────
+     Patterns — dither and scanlines stand in
+     for the gradients pixel art can't use
+  ───────────────────────────────────── */
+  .dither {
+    background-image:
+      linear-gradient(45deg, var(--dc, rgba(255,255,255,0.05)) 25%, transparent 25%, transparent 75%, var(--dc, rgba(255,255,255,0.05)) 75%),
+      linear-gradient(45deg, var(--dc, rgba(255,255,255,0.05)) 25%, transparent 25%, transparent 75%, var(--dc, rgba(255,255,255,0.05)) 75%);
+    background-size: 8px 8px;
+    background-position: 0 0, 4px 4px;
   }
-  .gradient-border::before {
-    content: '';
-    position: absolute;
-    inset: -1px;
-    background: linear-gradient(
-      135deg,
-      rgba(0, 212, 255, 0.45),
-      transparent,
-      rgba(168, 85, 247, 0.45)
+
+  .dither-fine {
+    background-image:
+      linear-gradient(45deg, var(--dc, rgba(255,255,255,0.05)) 25%, transparent 25%, transparent 75%, var(--dc, rgba(255,255,255,0.05)) 75%),
+      linear-gradient(45deg, var(--dc, rgba(255,255,255,0.05)) 25%, transparent 25%, transparent 75%, var(--dc, rgba(255,255,255,0.05)) 75%);
+    background-size: 4px 4px;
+    background-position: 0 0, 2px 2px;
+  }
+
+  .scanlines {
+    background-image: repeating-linear-gradient(
+      180deg,
+      rgba(8, 6, 15, 0.30) 0px,
+      rgba(8, 6, 15, 0.30) 2px,
+      transparent 2px,
+      transparent 4px
     );
-    border-radius: inherit;
-    z-index: -1;
   }
 
-  /* ── Cyber grid background ── */
-  .grid-bg {
+  .pixel-grid {
     background-image:
-      linear-gradient(rgba(0, 212, 255, 0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0, 212, 255, 0.05) 1px, transparent 1px);
-    background-size: 60px 60px;
+      linear-gradient(to right,  rgba(74, 63, 158, 0.30) 0 2px, transparent 2px),
+      linear-gradient(to bottom, rgba(74, 63, 158, 0.30) 0 2px, transparent 2px);
+    background-size: 32px 32px;
   }
 
-  /* ── Circuit grid (dense) ── */
-  .circuit-bg {
-    background-image:
-      linear-gradient(rgba(0, 212, 255, 0.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0, 212, 255, 0.04) 1px, transparent 1px),
-      linear-gradient(rgba(168, 85, 247, 0.02) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(168, 85, 247, 0.02) 1px, transparent 1px);
-    background-size: 60px 60px, 60px 60px, 20px 20px, 20px 20px;
-  }
+  /* ── Hard text shadows (no glow anywhere) ── */
+  .txt-shadow    { text-shadow: 4px 4px 0 #08060f; }
+  .txt-shadow-sm { text-shadow: 2px 2px 0 #08060f; }
+  .txt-shadow-lg { text-shadow: 6px 6px 0 #08060f; }
+  .txt-shadow-pink   { text-shadow: 4px 4px 0 #ff4d9d; }
+  .txt-shadow-cyan   { text-shadow: 4px 4px 0 #3de1ff; }
+  .txt-shadow-violet { text-shadow: 4px 4px 0 #b06bff; }
 
-  /* ── Scan line sweep ── */
-  .scanline {
-    position: relative;
-    overflow: hidden;
-  }
-  .scanline::after {
-    content: '';
-    position: absolute;
-    top: -4px;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: linear-gradient(transparent, rgba(0, 212, 255, 0.1), transparent);
-    animation: scanMove 6s linear infinite;
-    pointer-events: none;
-  }
+  /* Press Start 2P has no descender room — bump the box */
+  .pixel-lead { line-height: 1.7; }
 
-  /* ── Hologram flicker ── */
-  .hologram {
-    position: relative;
-    animation: hologramFlicker 6s ease-in-out infinite;
-  }
+  .no-aa { -webkit-font-smoothing: none; font-smooth: never; }
 }
 
 /* ─────────────────────────────────────
-   Cursor glow
+   Marquee track
 ───────────────────────────────────── */
-.cursor-glow {
-  pointer-events: none;
-  position: fixed;
-  z-index: 9999;
-  mix-blend-mode: screen;
-  transition: width 0.3s, height 0.3s, opacity 0.3s;
+.marquee-track {
+  display: inline-flex;
+  white-space: nowrap;
+  will-change: transform;
 }
-
-/* Magnetic / timeline */
-.magnetic-btn { transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1); }
-.timeline-line { background: linear-gradient(to bottom, transparent, rgba(0, 212, 255, 0.45), transparent); }
 
 /* ─────────────────────────────────────
-   Animations
+   Respect reduced-motion
 ───────────────────────────────────── */
-
-/* Shimmer */
-@keyframes shimmer {
-  0%   { background-position: -1000px 0; }
-  100% { background-position:  1000px 0; }
-}
-.shimmer {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(0, 212, 255, 0.07) 50%,
-    transparent 100%
-  );
-  background-size: 1000px 100%;
-  animation: shimmer 3s infinite linear;
-}
-
-/* Gradient blob */
-@keyframes blobMove {
-  0%, 100% { transform: translate(0px, 0px) scale(1) rotate(0deg); }
-  25%       { transform: translate(30px, -50px) scale(1.1) rotate(90deg); }
-  50%       { transform: translate(-20px, 20px) scale(0.95) rotate(180deg); }
-  75%       { transform: translate(50px, 10px) scale(1.05) rotate(270deg); }
-}
-.blob-animate         { animation: blobMove 20s ease-in-out infinite; }
-.blob-animate-reverse { animation: blobMove 25s ease-in-out infinite reverse; }
-
-/* Robot float */
-@keyframes robotFloat {
-  0%, 100% { transform: translateY(0px)   rotate(0deg); }
-  30%       { transform: translateY(-18px) rotate(1.2deg); }
-  70%       { transform: translateY(-8px)  rotate(-1.2deg); }
-}
-.robot-float { animation: robotFloat 4s ease-in-out infinite; }
-
-/* Neon pulse (box-shadow) */
-@keyframes neonPulse {
-  0%, 100% {
-    box-shadow:
-      0 0 6px  rgba(0, 212, 255, 0.5),
-      0 0 20px rgba(0, 212, 255, 0.25),
-      0 0 40px rgba(0, 212, 255, 0.1);
-  }
-  50% {
-    box-shadow:
-      0 0 10px rgba(0, 212, 255, 0.9),
-      0 0 30px rgba(0, 212, 255, 0.5),
-      0 0 60px rgba(0, 212, 255, 0.2);
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
-.neon-pulse { animation: neonPulse 2s ease-in-out infinite; }
-
-/* Scan-line sweep */
-@keyframes scanMove {
-  0%   { top: -4px; }
-  100% { top: 100%; }
-}
-
-/* Hologram flicker */
-@keyframes hologramFlicker {
-  0%, 95%, 100% { opacity: 1; }
-  96%           { opacity: 0.8; }
-  97%           { opacity: 1; }
-  98%           { opacity: 0.6; }
-  99%           { opacity: 1; }
-}
-
-/* Typing cursor */
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50%       { opacity: 0; }
-}
-.typing-cursor { animation: blink 1s step-end infinite; }
-
-/* Skill tag */
-.skill-tag { transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1); }
-.skill-tag:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 20px rgba(0, 212, 255, 0.3);
-}
-
-/* Data stream particle */
-@keyframes dataStream {
-  0%   { transform: translateY(-100%); opacity: 0; }
-  10%  { opacity: 1; }
-  90%  { opacity: 1; }
-  100% { transform: translateY(100vh); opacity: 0; }
-}
-.data-stream { animation: dataStream 3s linear infinite; }
